@@ -88,6 +88,155 @@
             margin-bottom: 20px;
         }
 
+        /* ============ Carousel / Image Slider ============ */
+        .carousel-section {
+            margin-bottom: 20px;
+        }
+
+        .carousel {
+            position: relative;
+            width: 100%;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: #e8eaed;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            aspect-ratio: 16 / 9;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .carousel-track {
+            display: flex;
+            height: 100%;
+            transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform;
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Slide caption overlay */
+        .carousel-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 16px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.6));
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        /* Prev / Next buttons */
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.85);
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            z-index: 2;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .carousel-btn:hover {
+            background: #fff;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+        }
+
+        .carousel-btn:active {
+            transform: translateY(-50%) scale(0.93);
+        }
+
+        .carousel-btn.prev { left: 10px; }
+        .carousel-btn.next { right: 10px; }
+
+        /* Dots */
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #c5c9ce;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 0;
+        }
+
+        .carousel-dot.active {
+            background: var(--primary);
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        /* Placeholder when no image */
+        .carousel-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: #e8eaed;
+            color: #9aa0a6;
+            gap: 8px;
+        }
+
+        .carousel-placeholder .ph-icon {
+            font-size: 40px;
+        }
+
+        .carousel-placeholder .ph-text {
+            font-size: 13px;
+        }
+
+        /* Carousel responsive */
+        @media (max-width: 480px) {
+            .carousel-btn {
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+            }
+            .carousel-btn.prev { left: 6px; }
+            .carousel-btn.next { right: 6px; }
+            .carousel-caption {
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+        }
+
         /* ============ Manual Download Cards ============ */
         .download-list {
             list-style: none;
@@ -246,6 +395,49 @@
     <!-- ============ Main Content ============ -->
     <main class="container">
 
+        <!-- ===== Product Image Carousel ===== -->
+        <section class="carousel-section">
+            <h2 class="section-title">
+                <span class="icon">🖼️</span> Product Gallery
+            </h2>
+            <div class="carousel" id="productCarousel">
+                <div class="carousel-track" id="carouselTrack">
+                    <!--
+                    ========================================
+                    替换 src 为你的产品图片链接
+                    Replace src with your actual image URLs
+                    推荐尺寸: 1200×675 (16:9)
+                    ========================================
+                    -->
+                    <div class="carousel-slide">
+                        <img src="https://placehold.co/1200x675/e8f0fe/1a73e8?text=Product+Overview"
+                             alt="Product Overview" loading="lazy">
+                        <div class="carousel-caption">Product Overview</div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://placehold.co/1200x675/fce8e6/1a73e8?text=Installation+Step+1"
+                             alt="Installation Step 1" loading="lazy">
+                        <div class="carousel-caption">Installation — Step 1</div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://placehold.co/1200x675/e6f4ea/1a73e8?text=How+to+Use"
+                             alt="How to Use" loading="lazy">
+                        <div class="carousel-caption">How to Use</div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://placehold.co/1200x675/fef7e0/1a73e8?text=Maintenance+Tips"
+                             alt="Maintenance Tips" loading="lazy">
+                        <div class="carousel-caption">Maintenance Tips</div>
+                    </div>
+                </div>
+                <!-- Prev / Next buttons -->
+                <button class="carousel-btn prev" id="carouselPrev" aria-label="Previous">◀</button>
+                <button class="carousel-btn next" id="carouselNext" aria-label="Next">▶</button>
+            </div>
+            <!-- Dots -->
+            <div class="carousel-dots" id="carouselDots"></div>
+        </section>
+
         <!-- ===== User Manuals ===== -->
         <section>
             <h2 class="section-title">
@@ -344,6 +536,98 @@
     <footer class="footer">
         <p>Scan the QR code on your product to return to this page anytime.</p>
     </footer>
+
+<!-- ============ Carousel Script ============ -->
+<script>
+(function() {
+    const track = document.getElementById('carouselTrack');
+    const dotsContainer = document.getElementById('carouselDots');
+    const prevBtn = document.getElementById('carouselPrev');
+    const nextBtn = document.getElementById('carouselNext');
+    const carousel = document.getElementById('productCarousel');
+
+    const slides = track.querySelectorAll('.carousel-slide');
+    const total = slides.length;
+    if (total < 2) {
+        // Hide nav if only one slide
+        if (prevBtn) prevBtn.style.display = 'none';
+        if (nextBtn) nextBtn.style.display = 'none';
+        if (dotsContainer) dotsContainer.style.display = 'none';
+    }
+
+    let current = 0;
+    let autoplayTimer = null;
+    const INTERVAL = 4000; // 4 seconds
+
+    // Create dots
+    for (let i = 0; i < total; i++) {
+        const dot = document.createElement('button');
+        dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+        dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+        dot.addEventListener('click', function() { goTo(i); });
+        dotsContainer.appendChild(dot);
+    }
+
+    function updateDots() {
+        const dots = dotsContainer.querySelectorAll('.carousel-dot');
+        dots.forEach(function(d, i) {
+            d.classList.toggle('active', i === current);
+        });
+    }
+
+    function goTo(index) {
+        if (index < 0) index = total - 1;
+        if (index >= total) index = 0;
+        current = index;
+        track.style.transform = 'translateX(-' + (current * 100) + '%)';
+        updateDots();
+    }
+
+    function next() { goTo(current + 1); }
+    function prev() { goTo(current - 1); }
+
+    function startAutoplay() {
+        stopAutoplay();
+        autoplayTimer = setInterval(next, INTERVAL);
+    }
+
+    function stopAutoplay() {
+        if (autoplayTimer) {
+            clearInterval(autoplayTimer);
+            autoplayTimer = null;
+        }
+    }
+
+    // Button events
+    prevBtn.addEventListener('click', function() { prev(); startAutoplay(); });
+    nextBtn.addEventListener('click', function() { next(); startAutoplay(); });
+
+    // Pause on hover
+    carousel.addEventListener('mouseenter', stopAutoplay);
+    carousel.addEventListener('mouseleave', startAutoplay);
+
+    // Touch swipe for mobile
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    carousel.addEventListener('touchstart', function(e) {
+        touchStartX = e.changedTouches[0].screenX;
+        stopAutoplay();
+    }, { passive: true });
+
+    carousel.addEventListener('touchend', function(e) {
+        touchEndX = e.changedTouches[0].screenX;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 50) {
+            if (diff > 0) { next(); } else { prev(); }
+        }
+        startAutoplay();
+    });
+
+    // Start
+    startAutoplay();
+})();
+</script>
 
 </body>
 </html>
