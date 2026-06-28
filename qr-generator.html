@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator — Print-Ready</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #202124;
+            --text-secondary: #5f6368;
+            --border: #e0e0e0;
+            --shadow: 0 2px 12px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+
+        .page {
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 26px;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #1557b0;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: #e8f0fe;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        /* QR Output Area */
+        .qr-output {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .qr-output.show {
+            display: block;
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 16px;
+            background: #fff;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+        }
+
+        #qrcode canvas,
+        #qrcode img {
+            display: block;
+        }
+
+        /* Download button */
+        .download-section {
+            margin-top: 16px;
+        }
+
+        /* Instructions card */
+        .steps {
+            padding-left: 20px;
+            line-height: 2;
+        }
+
+        .steps li {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .steps li strong {
+            color: var(--text);
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .card, input, .btn-row, .subtitle, h1, #url-hint {
+                display: none !important;
+            }
+            .qr-output {
+                display: block !important;
+                margin: 0;
+                padding: 20px;
+            }
+            #qrcode {
+                border: none;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+
+    <h1>📱 QR Code Generator</h1>
+    <p class="subtitle">Generate a print-ready QR code for your product manual</p>
+
+    <!-- Step 1: Input URL -->
+    <div class="card">
+        <label for="url-input">1️⃣ Enter Your Support Page URL</label>
+        <p class="hint" id="url-hint">
+            This is where the QR code will point to. First deploy your page, then paste the URL here.
+        </p>
+        <input
+            type="text"
+            id="url-input"
+            placeholder="https://yourcompany.com/support  or  https://yourname.github.io/product-support"
+            value=""
+        >
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="generateQR()">🔍 Generate QR Code</button>
+            <button class="btn btn-outline" onclick="useExample()">📋 Use Example URL</button>
+        </div>
+    </div>
+
+    <!-- Step 2: QR Code Output -->
+    <div class="card qr-output" id="qr-output-card">
+        <label>2️⃣ Your QR Code (Ready to Print)</label>
+        <div id="qrcode"></div>
+        <div class="download-section">
+            <button class="btn btn-primary" onclick="downloadQR()">⬇️ Download PNG (High-Res)</button>
+            <button class="btn btn-outline" onclick="window.print()">🖨️ Print Directly</button>
+        </div>
+        <p class="hint" style="margin-top:10px;">
+            💡 <strong>Recommended size on print:</strong> at least 2×2 cm (≈0.8×0.8 inch) for reliable scanning
+        </p>
+    </div>
+
+    <!-- Instructions -->
+    <div class="card">
+        <label>📋 Complete Workflow</label>
+        <ol class="steps">
+            <li><strong>Deploy your page</strong> — Upload the <code>product-support/</code> folder to a hosting service (GitHub Pages, Netlify, or your own server)</li>
+            <li><strong>Get the URL</strong> — Copy the public URL of your deployed page</li>
+            <li><strong>Paste above</strong> — Enter the URL and click "Generate QR Code"</li>
+            <li><strong>Download & Print</strong> — Download the PNG and place it on your product manual/box</li>
+            <li><strong>Test</strong> — Scan the QR code with your phone camera to verify it works</li>
+        </ol>
+    </div>
+
+</div>
+
+<!-- qrcodejs library from CDN (multiple fallbacks) -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
+<script>
+    // Fallback: if CDN fails, use QR Server API
+    if (typeof QRCode === 'undefined') {
+        console.warn('QRCode library not loaded, will use API fallback');
+    }
+</script>
+
+<script>
+    let currentUrl = '';
+
+    function generateQR() {
+        const url = document.getElementById('url-input').value.trim();
+        if (!url) {
+            alert('Please enter a URL first.');
+            return;
+        }
+        if (!url.startsWith('http://') && !url.startsWith('https://')) {
+            alert('URL must start with http:// or https://');
+            return;
+        }
+
+        currentUrl = url;
+
+        // Clear previous QR code
+        const qrContainer = document.getElementById('qrcode');
+        qrContainer.innerHTML = '';
+
+        // Try JS library first, fallback to API
+        if (typeof QRCode !== 'undefined') {
+            // Use qrcodejs2 library
+            new QRCode(qrContainer, {
+                text: url,
+                width: 400,
+                height: 400,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H  // High error correction
+            });
+        } else {
+            // Fallback: use QR Server API (free, no auth required)
+            const img = document.createElement('img');
+            img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=' + encodeURIComponent(url);
+            img.width = 400;
+            img.height = 400;
+            img.alt = 'QR Code';
+            img.id = 'qr-img';
+            qrContainer.appendChild(img);
+        }
+
+        // Show output card
+        document.getElementById('qr-output-card').classList.add('show');
+
+        // Scroll to QR
+        document.getElementById('qr-output-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadQR() {
+        const canvas = document.querySelector('#qrcode canvas');
+        const img = document.querySelector('#qrcode img');
+
+        if (canvas) {
+            // Download from canvas (JS library)
+            const link = document.createElement('a');
+            link.download = 'product-support-qr-code.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        } else if (img) {
+            // Download from API-generated image
+            const link = document.createElement('a');
+            link.download = 'product-support-qr-code.png';
+            link.href = img.src;
+            link.click();
+        } else {
+            alert('Please generate a QR code first.');
+        }
+    }
+
+    function useExample() {
+        const input = document.getElementById('url-input');
+        input.value = 'https://yourcompany.com/support';
+        input.focus();
+    }
+
+    // Enter key triggers generate
+    document.getElementById('url-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            generateQR();
+        }
+    });
+</script>
+
+</body>
+</html>
